@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Form</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      color: rgba(144, 7, 82, 0.677);
+    }
+    .error {
+      color: red;
+    }
+    ul {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Add Student</h2>
+  
+  <form id="studentForm">
+    <label for="fullName">Full Name:</label><br>
+    <input type="text" id="fullName" name="fullName"><br><br>
+
+    <label for="email">Email Address:</label><br>
+    <input type="text" id="email" name="email"><br><br>
+
+    <button type="submit">Add Student</button>
+  </form>
+
+  <p class="error" id="errorMsg"></p>
+
+  <h3>Student List:</h3>
+  <ul id="studentList"></ul>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const studentList = document.getElementById('studentList');
+
+    form.addEventListener('submit', function(event) {
+     event.preventDefault();                                       // prevent form from reloading page
+
+      // Get input values
+      const name = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+
+      // Validate inputs
+      if (name === '' || email === '') {
+        errorMsg.textContent = 'Please fill in both fields.';
+        return;
+      }
+
+      if (!email.includes('@')) {
+        errorMsg.textContent = 'Please enter a valid email address.';
+        return;
+      }
+
+      // Clear error message
+      errorMsg.textContent = '';
+
+      // Add student to list
+      const li = document.createElement('li');
+      li.textContent = `${name} - ${email}`;
+      studentList.appendChild(li);
+
+      // Clear form inputs
+      form.reset();
+    });
+  </script>
+</body>
+</html>
