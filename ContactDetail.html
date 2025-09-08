@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact Details</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+  
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+ body {
+  background-color: #f7f9fc;
+  color: #343131;
+  margin: 40px auto;
+  padding: 20px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 10px rgba(4, 4, 4, 0.1);
+}
+h3 {
+  margin-top: 30px;
+  margin-bottom: 10px;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 5px;
+  font-size: 20px;
+}
+
+ form {
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+input[type="text"],
+input[type="number"] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  font-size: 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #3300b3;
+}
+
+.error {
+  color: red;
+  margin: 10px 0;
+  font-weight: bold;
+}
+
+#searchBar {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.material-symbols-outlined {
+  margin-right: 8px;
+  color: #888;
+}
+
+.search_input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  font-size: 16px;
+}
+
+ul#contact li {
+  background-color: #eef2f5;
+  padding: 10px 15px;
+  margin-bottom: 10px;
+  border-left: 5px solid #007bff;
+  border-radius: 4px;
+  font-size: 18px;
+} 
+</style>
+
+</head>
+<body>
+  <form id="detail">
+    <label for="fname">Full Name</label>
+    <input type="text" id="fname" name="fname" required><br><br>
+
+    <label for="PNo">Phone Number</label>
+    <input type="number" id="PNo" name="PNo"><br><br>
+
+    <button type="submit">Add Contact</button>
+  </form>
+
+  <div id="searchBar">
+    <span class="material-symbols-outlined">search</span>
+    <input class="search_input" id="searchInput" placeholder="Search Contact">
+  </div>
+
+  <p class="error" id="ErrorMake"></p>
+
+  <h3>Contact Details:</h3>
+  <ul id="contact"></ul>
+
+  <script>
+    const form = document.getElementById('detail');
+    const ErrorMsg = document.getElementById('ErrorMake');
+    const contactUL = document.getElementById('contact');
+    const searchInput = document.getElementById('searchInput');
+
+    let contactList = [];
+
+    // Load from localStorage
+    window.onload = function () {
+      const savedContacts = localStorage.getItem('contactList');
+      if (savedContacts) {
+        contactList = JSON.parse(savedContacts);
+        displayContact(contactList);
+      }
+    };
+
+    // Submit handler
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const fname = document.getElementById('fname').value.trim();
+      const phone = document.getElementById('PNo').value.trim();
+
+      if (fname === '' || phone === '') {
+        ErrorMsg.textContent = "Both fields are mandatory";
+        return;
+      }
+
+      ErrorMsg.textContent = '';
+
+      const newContact = { name: fname, phone: phone };
+      contactList.push(newContact);
+      localStorage.setItem('contactList', JSON.stringify(contactList));
+      displayContact(filterContacts(searchInput.value));
+
+      form.reset();
+    });
+
+    // Search handler
+    searchInput.addEventListener('input', () => {
+      const filtered = filterContacts(searchInput.value);
+      displayContact(filtered);
+    });
+
+    // Filter contacts
+    function filterContacts(searchText) {
+      return contactList.filter(c =>
+        c.name.toLowerCase().includes(searchText.toLowerCase()) ||
+        c.phone.includes(searchText)
+      );
+    }
+
+    // Display contacts
+    function displayContact(list) {
+      contactUL.innerHTML = '';
+      list.forEach(contact => {
+        const li = document.createElement('li');
+        li.textContent = `${contact.name} --- ${contact.phone}`;
+        contactUL.appendChild(li);
+      });
+    }
+  </script>
+</body>
+</html>
